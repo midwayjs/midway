@@ -314,6 +314,38 @@ export class TestProcessor implements IProcessor {
 }
 ```
 
+## Splitting API and Worker Processes
+
+HTTP services and queue consumers are often split into different processes: the API process only enqueues jobs, while Worker processes consume them. Do not implement this split by ignoring processor files in the API entry. `queueOptions` on `@Processor` are applied only after the framework scans processors; if processors are ignored, `getQueue()` is empty and the API process has to call `createQueue()` again, which easily drifts from the worker side.
+
+Use `bullmq.worker.enable`. It defaults to `true` and preserves today's consumer behavior: queues are created from `@Processor`, Workers start, and repeat jobs are registered.
+
+API (producer-only) processes can turn Workers off:
+
+```typescript
+// src/config/config.default.ts
+export default {
+  // ...
+  bullmq: {
+    defaultConnection: {
+      host: '127.0.0.1',
+      port: 6379,
+    },
+    worker: {
+      enable: false,
+    },
+  },
+}
+```
+
+When disabled:
+
+- `@Processor` metadata is still loaded, and queues are still created with the decorator `queueOptions`, so `getQueue('xxx')` can enqueue jobs without a second `createQueue()` that duplicates options
+- Workers are not created
+- Repeat jobs are not registered, and the process does not run `clearRepeatJobWhenStart` or job scheduler maintenance on start
+
+Keep repeat job registration and maintenance on a dedicated consumer or scheduler process (typically a single instance). Worker processes can keep the default config (or omit this switch). You can share the same codebase with two bootstrap entries: the API entry sets `worker.enable: false`, and the Worker entry keeps consuming.
+
 ## Advanced Features
 
 ### Task Flow (Flow Producer)

@@ -111,6 +111,11 @@ export class BullMQFramework extends BaseFramework<Application, Context, any> {
   private defaultQueueConfig: QueueOptions;
   private defaultWorkerConfig: WorkerOptions;
   private clearRepeatJobWhenStart: boolean;
+  /**
+   * Whether this process should start Workers and register repeat jobs.
+   * Producer-only processes set `bullmq.worker.enable = false`.
+   */
+  private workerEnable = true;
   private queueMap: Map<string, BullMQQueue> = new Map();
   private workerMap: Map<string, Worker[]> = new Map();
   private flowProducerMap: Map<string, FlowProducer> = new Map();
@@ -145,6 +150,8 @@ export class BullMQFramework extends BaseFramework<Application, Context, any> {
     this.clearRepeatJobWhenStart = this.configService.getConfiguration(
       'bullmq.clearRepeatJobWhenStart'
     );
+    this.workerEnable =
+      this.configService.getConfiguration('bullmq.worker.enable') !== false;
   }
 
   configure() {
@@ -177,6 +184,11 @@ export class BullMQFramework extends BaseFramework<Application, Context, any> {
         throw new MidwayCommonError(
           `[midway:bullmq] Queue ${options.queueName} not found`
         );
+      }
+      // Producer-only: keep queues from @Processor metadata, skip workers
+      // and repeat/job-scheduler maintenance.
+      if (!this.workerEnable) {
+        continue;
       }
       // clear old repeat job when start
       if (this.clearRepeatJobWhenStart) {

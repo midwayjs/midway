@@ -314,6 +314,38 @@ export class TestProcessor implements IProcessor {
 }
 ```
 
+## 拆分 API 与 Worker 进程
+
+HTTP 服务和队列消费经常需要拆成不同进程：API 进程只负责投递任务，Worker 进程负责消费。不要通过在 API 入口里忽略 processor 文件来实现这个拆分。`@Processor` 上的 `queueOptions` 只会在框架扫描到 processor 后写入队列；忽略 processor 后 `getQueue()` 为空，API 进程只能再调用一次 `createQueue()`，两边的队列配置很容易不一致。
+
+组件提供 `bullmq.worker.enable` 开关。默认 `true`，行为与现在一致：扫描 `@Processor` 后创建队列、启动 Worker，并注册 repeat 任务。
+
+API（producer-only）进程可以关闭 Worker：
+
+```typescript
+// src/config/config.default.ts
+export default {
+  // ...
+  bullmq: {
+    defaultConnection: {
+      host: '127.0.0.1',
+      port: 6379,
+    },
+    worker: {
+      enable: false,
+    },
+  },
+}
+```
+
+关闭后：
+
+- 仍会加载 `@Processor` 元数据，并用装饰器上的 `queueOptions` 创建队列，因此 `getQueue('xxx')` 可以直接投递任务，不必再调用一次 `createQueue()` 复制配置
+- 不会创建 Worker
+- 不会注册 repeat 任务，也不会在启动时执行 `clearRepeatJobWhenStart` 和 job scheduler 清理
+
+repeat 任务的注册和维护应放在独立的消费或调度进程中（建议单实例）。Worker 进程保持默认配置（或不设置该开关）即可。可以用两个启动入口共用同一套代码：API 入口配置 `worker.enable: false`，Worker 入口继续消费。
+
 ## 高级功能
 
 ### 任务流（Flow Producer）
