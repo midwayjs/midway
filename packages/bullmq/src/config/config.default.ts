@@ -11,6 +11,9 @@ export const bullmq: BullMQConfig = {
   defaultWorkerOptions: {
     concurrency: 1,
   },
+  worker: {
+    enable: true,
+  },
   clearRepeatJobWhenStart: true,
   contextLoggerApplyLogger: 'bullMQLogger',
   contextLoggerFormat: info => {
