@@ -525,4 +525,179 @@ describe(`/test/index.test.ts`, () => {
     await queueEvents.close();
     await close(app);
   });
+
+  it('should create queues from @Processor queueOptions without starting workers when worker.enable is false', async () => {
+    let executed = false;
+
+    @Processor(
+      'producer-only-queue',
+      {
+        removeOnComplete: 7,
+      },
+      {},
+      {
+        prefix: '{producer-only-queue}',
+        skipWaitingForReady: true,
+      }
+    )
+    class ProducerOnlyTask implements IProcessor {
+      async execute(): Promise<void> {
+        executed = true;
+      }
+    }
+
+    const app = await createLightApp({
+      imports: [bullmq],
+      globalConfig: {
+        bullmq: {
+          defaultConnection: {
+            host: '127.0.0.1',
+            port: 6379,
+          },
+          worker: {
+            enable: false,
+          },
+        },
+      },
+      preloadModules: [ProducerOnlyTask],
+    });
+
+    const bullFramework = app.getApplicationContext().get(bullmq.Framework);
+    const producerQueue = bullFramework.getQueue('producer-only-queue');
+
+    expect(producerQueue).toBeDefined();
+    expect(producerQueue?.opts.prefix).toBe('{producer-only-queue}');
+    expect(producerQueue?.opts.skipWaitingForReady).toBe(true);
+    expect(producerQueue?.opts.defaultJobOptions?.removeOnComplete).toBe(7);
+    expect(bullFramework.getWorker('producer-only-queue')).toBeUndefined();
+    expect(bullFramework.getWorkers('producer-only-queue')).toBeUndefined();
+
+    const job = await producerQueue?.addJobToQueue({ ok: true });
+    await sleep(500);
+    expect(executed).toBe(false);
+    expect(await job?.getState()).toBe('waiting');
+
+    await close(app);
+  });
+
+  it('should not register or clear repeat jobs when worker.enable is false', async () => {
+    const queueName = 'producer-only-repeat';
+    const prefix = '{producer-only-repeat}';
+
+    const setupApp = await createLightApp({
+      imports: [bullmq],
+      globalConfig: {
+        bullmq: {
+          defaultConnection: {
+            host: '127.0.0.1',
+            port: 6379,
+          },
+          worker: {
+            enable: false,
+          },
+        },
+      },
+    });
+
+    const setupFramework = setupApp.getApplicationContext().get(bullmq.Framework);
+    const seedQueue = setupFramework.createQueue(queueName, { prefix });
+    await seedQueue.upsertJobScheduler(
+      'keep-me',
+      { every: 60_000 },
+      {
+        name: 'jobName',
+        data: { seed: true },
+      }
+    );
+    expect((await seedQueue.getJobSchedulers()).map(job => job.key)).toContain(
+      'keep-me'
+    );
+    await close(setupApp);
+
+    @Processor(
+      queueName,
+      {
+        repeat: {
+          every: 30_000,
+        },
+      },
+      {},
+      { prefix }
+    )
+    class ProducerOnlyRepeatTask implements IProcessor {
+      async execute(): Promise<void> {
+        return;
+      }
+    }
+
+    const app = await createLightApp({
+      imports: [bullmq],
+      globalConfig: {
+        bullmq: {
+          defaultConnection: {
+            host: '127.0.0.1',
+            port: 6379,
+          },
+          clearRepeatJobWhenStart: true,
+          worker: {
+            enable: false,
+          },
+        },
+      },
+      preloadModules: [ProducerOnlyRepeatTask],
+    });
+
+    const bullFramework = app.getApplicationContext().get(bullmq.Framework);
+    const repeatQueue = bullFramework.getQueue(queueName);
+    expect(repeatQueue).toBeDefined();
+    expect(bullFramework.getWorker(queueName)).toBeUndefined();
+
+    const schedulers = await repeatQueue!.getJobSchedulers();
+    const schedulerKeys = schedulers.map(job => job.key);
+    expect(schedulerKeys).toContain('keep-me');
+    expect(schedulerKeys).not.toContain(queueName);
+
+    for (const scheduler of schedulers) {
+      await repeatQueue!.removeJobScheduler(scheduler.key);
+    }
+    await close(app);
+  });
+
+  it('should start workers when worker.enable is true', async () => {
+    @Processor('consumer-default-queue')
+    class ConsumerDefaultTask implements IProcessor {
+      @MainApp()
+      app: Application;
+
+      async execute(): Promise<void> {
+        this.app.setAttr('consumer-default', true);
+      }
+    }
+
+    const app = await createLightApp({
+      imports: [bullmq],
+      globalConfig: {
+        bullmq: {
+          defaultConnection: {
+            host: '127.0.0.1',
+            port: 6379,
+          },
+          worker: {
+            enable: true,
+          },
+        },
+      },
+      preloadModules: [ConsumerDefaultTask],
+    });
+
+    const bullFramework = app.getApplicationContext().get(bullmq.Framework);
+    expect(bullFramework.getWorker('consumer-default-queue')).toBeDefined();
+
+    const queue = bullFramework.getQueue('consumer-default-queue');
+    await queue?.addJobToQueue({});
+    await sleep(1000);
+    expect(app.getAttr('consumer-default')).toBe(true);
+
+    await close(app);
+  });
 });
