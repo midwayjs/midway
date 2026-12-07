@@ -158,8 +158,10 @@ describe(`/test/index.test.ts`, () => {
   // 测试任务优先级
   it('should handle job priorities', async () => {
     const executionOrder: number[] = [];
+    const queueName = `priority-task-${Date.now()}`;
+    const prefix = `{${queueName}}`;
 
-    @Processor('priorityTask')
+    @Processor(queueName, {}, { prefix }, { prefix })
     class PriorityTask implements IProcessor {
 
       async execute(params: { priority: number }): Promise<void> {
@@ -181,14 +183,30 @@ describe(`/test/index.test.ts`, () => {
     });
 
     const bullFramework = app.getApplicationContext().get(bullmq.Framework);
-    const priorityQueue = bullFramework.getQueue('priorityTask');
+    const priorityQueue = bullFramework.getQueue(queueName);
+    const worker = bullFramework.getWorker(queueName);
 
-    // 添加不同优先级的任务
-    await priorityQueue?.runJob({ priority: 3 }, { priority: 3, delay: 100 }); // 低优先级
-    await priorityQueue?.runJob({ priority: 2 }, { priority: 2, delay: 100 }); // 中优先级
-    await priorityQueue?.runJob({ priority: 1 }, { priority: 1, delay: 100 }); // 高优先级
+    await new Promise<void>(resolve => {
+      if (worker.isRunning()) {
+        resolve();
+        return;
+      }
+      worker.once('ready', () => resolve());
+    });
+    // Pause so all jobs sit in waiting and are picked by priority.
+    await worker.pause();
 
-    await sleep(2000);
+    // 添加不同优先级的任务（数值越小优先级越高）
+    await priorityQueue?.runJob({ priority: 3 }, { priority: 3 }); // 低优先级
+    await priorityQueue?.runJob({ priority: 2 }, { priority: 2 }); // 中优先级
+    await priorityQueue?.runJob({ priority: 1 }, { priority: 1 }); // 高优先级
+
+    await worker.resume();
+
+    const deadline = Date.now() + 4000;
+    while (executionOrder.length < 3 && Date.now() < deadline) {
+      await sleep(50);
+    }
 
     // 验证执行顺序是否按照优先级排序
     expect(executionOrder).toEqual([1, 2, 3]);
