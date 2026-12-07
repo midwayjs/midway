@@ -621,8 +621,8 @@ importers:
         specifier: workspace:^
         version: link:../typeorm
       mongoose:
-        specifier: 8.24.7
-        version: 8.24.7(socks@2.8.10)
+        specifier: 8.24.10
+        version: 8.24.10(socks@2.8.10)
       sequelize:
         specifier: 6.37.8
         version: 6.37.8(mysql2@3.24.6(@types/node@22.12.0))(sqlite3@5.1.7)
@@ -976,8 +976,8 @@ importers:
         specifier: workspace:^
         version: link:../mock
       mongoose:
-        specifier: 8.24.7
-        version: 8.24.7(socks@2.8.10)
+        specifier: 8.24.10
+        version: 8.24.10(socks@2.8.10)
 
   packages/mqtt:
     dependencies:
@@ -1447,10 +1447,10 @@ importers:
         version: link:../mock
       '@typegoose/typegoose':
         specifier: 12.10.1
-        version: 12.10.1(mongoose@8.24.7(socks@2.8.10))
+        version: 12.10.1(mongoose@8.24.10(socks@2.8.10))
       mongoose:
-        specifier: 8.24.7
-        version: 8.24.7(socks@2.8.10)
+        specifier: 8.24.10
+        version: 8.24.10(socks@2.8.10)
 
   packages/typeorm:
     devDependencies:
@@ -10333,8 +10333,8 @@ packages:
       socks:
         optional: true
 
-  mongoose@8.24.7:
-    resolution: {integrity: sha512-+hrEOLpLGPgOt7S/UrcBAKZ4gvB6+5qf16jspWH5xQ8WtQu9lRTzcqy04ZNQrlIox4Pl6Nh2RzlNDPSOFw9rng==}
+  mongoose@8.24.10:
+    resolution: {integrity: sha512-mvIBeudAZjSXteYMl66KA/2SJoTPAYqkkFLiZK5mzrquNDbDwmtvnK9azSRXKz0TWcCcc5ATG6WiOU0qsp2xNw==}
     engines: {node: '>=16.20.1'}
 
   mpath@0.9.0:
@@ -16369,11 +16369,11 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@typegoose/typegoose@12.10.1(mongoose@8.24.7(socks@2.8.10))':
+  '@typegoose/typegoose@12.10.1(mongoose@8.24.10(socks@2.8.10))':
     dependencies:
       lodash: 4.18.1
       loglevel: 1.9.2
-      mongoose: 8.24.7(socks@2.8.10)
+      mongoose: 8.24.10(socks@2.8.10)
       reflect-metadata: 0.2.2
       semver: 7.8.5
       tslib: 2.8.1
@@ -22990,7 +22990,7 @@ snapshots:
     optionalDependencies:
       socks: 2.8.10
 
-  mongoose@8.24.7(socks@2.8.10):
+  mongoose@8.24.10(socks@2.8.10):
     dependencies:
       bson: 6.10.4
       kareem: 2.6.3
