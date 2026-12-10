@@ -412,7 +412,7 @@ export class PassportAuthenticator {
     user: any
   ) {
     if (!req.session) {
-      new Error(
+      throw new Error(
         'Login sessions require session support. Did you forget to use `express-session` middleware?'
       );
     }
@@ -438,7 +438,7 @@ export class PassportAuthenticator {
     options: { keepSessionInfo?: boolean } = {}
   ) {
     if (!req.session) {
-      new Error(
+      throw new Error(
         'Login sessions require session support. Did you forget to use `express-session` middleware?'
       );
     }
