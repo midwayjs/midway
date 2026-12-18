@@ -106,8 +106,8 @@ importers:
         specifier: ^1.0.2
         version: 1.3.0
       accepts:
-        specifier: 1.3.8
-        version: 1.3.8
+        specifier: 1.3.9
+        version: 1.3.9
       cache-content-type:
         specifier: 1.0.1
         version: 1.0.1
@@ -5432,8 +5432,8 @@ packages:
     resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
     engines: {node: '>=6.5'}
 
-  accepts@1.3.8:
-    resolution: {integrity: sha512-PYAthTa2m2VKxuvSD3DPC/Gy+U+sOA1LAuT8mkmRuvw+NACSaeXEQ+NHcVF7rONl6qcaxV3Uuemwawk+7+SJLw==}
+  accepts@1.3.9:
+    resolution: {integrity: sha512-rE953YTErUDjIGLSJLf0OXT8AsdAFY8mI6ghNtJxWLNz5LqNYWCIJ8QfIZlDQI+QtmVUOGB59UrxMVdZ1Kni9Q==}
     engines: {node: '>= 0.6'}
 
   accepts@2.0.0:
@@ -10356,12 +10356,12 @@ packages:
     resolution: {integrity: sha512-GEdViSiVHi63HASUGaQXNBbUNe5KDnuAYvOGBlY7y+CCCRT3NBeMWQlODb2GVV2cKwEIwHzo9KOCMsPBXlKsOg==}
     engines: {node: '>= 0.4'}
 
-  negotiator@0.6.3:
-    resolution: {integrity: sha512-+EUsqGPLsM+j/zdChZjsnX51g4XrHFOIXwfnCVPGlQk/k5giakcKsuxCObBRu6DSm9opw/O6slWbJdghQM4bBg==}
-    engines: {node: '>= 0.6'}
-
   negotiator@0.6.4:
     resolution: {integrity: sha512-myRT3DiWPHqho5PrJaIRyaMv2kgYf0mUVgBNOYMuCH5Ki1yEiQaf/ZJuQ62nvpc44wL5WDbTX7yGJi1Neevw8w==}
+    engines: {node: '>= 0.6'}
+
+  negotiator@0.6.5:
+    resolution: {integrity: sha512-vW9jHoEh5h9LhFq1ty5UHkTKj41A4KXFxNhGt9NjLgftg+90zM0JztED16gRa9p+b/8R36ACwBTomlsQVgXnFQ==}
     engines: {node: '>= 0.6'}
 
   negotiator@1.1.0:
@@ -16944,10 +16944,10 @@ snapshots:
     dependencies:
       event-target-shim: 5.0.1
 
-  accepts@1.3.8:
+  accepts@1.3.9:
     dependencies:
       mime-types: 2.1.35
-      negotiator: 0.6.3
+      negotiator: 0.6.5
 
   accepts@2.0.0:
     dependencies:
@@ -19072,7 +19072,7 @@ snapshots:
       '@types/accepts': 1.3.7
       '@types/koa': 2.15.2
       '@types/koa-router': 7.4.9
-      accepts: 1.3.8
+      accepts: 1.3.9
       agentkeepalive: 4.6.0
       cache-content-type: 1.0.1
       circular-json-for-egg: 1.0.0
@@ -19206,7 +19206,7 @@ snapshots:
 
   engine.io@3.6.2:
     dependencies:
-      accepts: 1.3.8
+      accepts: 1.3.9
       base64id: 2.0.0
       cookie: 0.4.2
       debug: 4.1.1
@@ -19222,7 +19222,7 @@ snapshots:
       '@types/cors': 2.8.19
       '@types/node': 20.19.43
       '@types/ws': 8.18.1
-      accepts: 1.3.8
+      accepts: 1.3.9
       cookie: 0.7.2
       cors: 2.8.6
       debug: 4.4.3(supports-color@8.1.1)
@@ -19785,7 +19785,7 @@ snapshots:
 
   express@4.22.3:
     dependencies:
-      accepts: 1.3.8
+      accepts: 1.3.9
       array-flatten: 1.1.1
       body-parser: 1.20.8
       content-disposition: 0.5.4
@@ -21930,7 +21930,7 @@ snapshots:
 
   koa@2.16.4:
     dependencies:
-      accepts: 1.3.8
+      accepts: 1.3.9
       cache-content-type: 1.0.1
       content-disposition: 0.5.4
       content-type: 1.0.5
@@ -21958,7 +21958,7 @@ snapshots:
 
   koa@3.1.2:
     dependencies:
-      accepts: 1.3.8
+      accepts: 1.3.9
       content-disposition: 1.0.1
       content-type: 1.0.5
       cookies: 0.9.2
@@ -23047,9 +23047,9 @@ snapshots:
 
   ndir@0.1.5: {}
 
-  negotiator@0.6.3: {}
-
   negotiator@0.6.4: {}
+
+  negotiator@0.6.5: {}
 
   negotiator@1.1.0:
     dependencies:
@@ -24957,7 +24957,7 @@ snapshots:
 
   serve-index@1.9.2:
     dependencies:
-      accepts: 1.3.8
+      accepts: 1.3.9
       batch: 0.6.1
       debug: 2.6.9
       escape-html: 1.0.3
@@ -25287,7 +25287,7 @@ snapshots:
 
   socket.io@4.8.1:
     dependencies:
-      accepts: 1.3.8
+      accepts: 1.3.9
       base64id: 2.0.0
       cors: 2.8.6
       debug: 4.3.7
