@@ -1,6 +1,55 @@
 # Change Log
 
 
+## v4.3.0 (2026-12-29)
+
+#### :bug: Bug Fix
+* `passport`
+  * [#4744](https://github.com/midwayjs/midway/pull/4744) fix(passport): throw when req.session is missing ([@ofri-peretz](https://github.com/ofri-peretz))
+
+#### :nail_care: Polish
+* `mcp`
+  * [#4759](https://github.com/midwayjs/midway/pull/4759) feat(mcp): support Midway guards for tools, prompts and resources ([@czy88840616](https://github.com/czy88840616))
+* `bullmq`
+  * [#4739](https://github.com/midwayjs/midway/pull/4739) feat(bullmq): add worker.enable producer-only switch ([@czy88840616](https://github.com/czy88840616))
+
+#### :memo: Documentation
+* [#4754](https://github.com/midwayjs/midway/pull/4754) docs: add midway-plandalf to the community list ([@scrummitch](https://github.com/scrummitch))
+* [#4743](https://github.com/midwayjs/midway/pull/4743) docs: add pnpm examples to Midway Skill usage ([@czy88840616](https://github.com/czy88840616))
+
+#### :package: Dependencies
+* `casbin-redis-adapter`, `redis`
+  * [#4757](https://github.com/midwayjs/midway/pull/4757) chore(redis): upgrade ioredis to ^5.11.1 ([@czy88840616](https://github.com/czy88840616))
+* `bullmq`
+  * [#4756](https://github.com/midwayjs/midway/pull/4756) fix(deps): update dependency bullmq to v5.81.6 ([@renovate[bot]](https://github.com/apps/renovate))
+* `apollo`
+  * [#4755](https://github.com/midwayjs/midway/pull/4755) fix(deps): update dependency @apollo/server to v5.5.5 ([@renovate[bot]](https://github.com/apps/renovate))
+  * [#4745](https://github.com/midwayjs/midway/pull/4745) fix(deps): update dependency @apollo/server to v5.5.4 ([@renovate[bot]](https://github.com/apps/renovate))
+  * [#4738](https://github.com/midwayjs/midway/pull/4738) fix(deps): update dependency @apollo/server to v5.5.2 ([@renovate[bot]](https://github.com/apps/renovate))
+* `axios`, `http-proxy`, `web-koa`
+  * [#4753](https://github.com/midwayjs/midway/pull/4753) fix(deps): update dependency axios to v1.22.0 [security] ([@renovate[bot]](https://github.com/apps/renovate))
+* Other
+  * [#4752](https://github.com/midwayjs/midway/pull/4752) chore(deps): update dependency mysql2 to v3.25.0 [security] ([@renovate[bot]](https://github.com/apps/renovate))
+  * [#4749](https://github.com/midwayjs/midway/pull/4749) chore(deps): update gcr.io/etcd-development/etcd docker tag to v3.7.5 ([@renovate[bot]](https://github.com/apps/renovate))
+  * [#4750](https://github.com/midwayjs/midway/pull/4750) fix(deps): update dependency accepts to v1.3.9 ([@renovate[bot]](https://github.com/apps/renovate))
+  * [#4747](https://github.com/midwayjs/midway/pull/4747) chore(deps): update dependency vite to v8.3.7 [security] ([@renovate[bot]](https://github.com/apps/renovate))
+  * [#4737](https://github.com/midwayjs/midway/pull/4737) chore(deps): update gcr.io/etcd-development/etcd docker tag to v3.7.4 ([@renovate[bot]](https://github.com/apps/renovate))
+* `oss`
+  * [#4746](https://github.com/midwayjs/midway/pull/4746) fix(deps): update dependency @types/ali-oss to v6.23.5 ([@renovate[bot]](https://github.com/apps/renovate))
+* `crud`, `mongoose`, `typegoose`
+  * [#4740](https://github.com/midwayjs/midway/pull/4740) chore(deps): update dependency mongoose to v8.24.10 [security] ([@renovate[bot]](https://github.com/apps/renovate))
+* `apollo`, `mock`, `ws`
+  * [#4741](https://github.com/midwayjs/midway/pull/4741) fix(deps): update dependency ws to v8.23.0 [security] ([@renovate[bot]](https://github.com/apps/renovate))
+* `validation-zod`, `validation-zod4`
+  * [#4736](https://github.com/midwayjs/midway/pull/4736) fix(deps): update dependency i18next to v26 [security] ([@renovate[bot]](https://github.com/apps/renovate))
+
+#### Committers: 3
+- Harry Chen ([@czy88840616](https://github.com/czy88840616))
+- Mitch ([@scrummitch](https://github.com/scrummitch))
+- Ofri Peretz ([@ofri-peretz](https://github.com/ofri-peretz))
+
+
+
 ## v4.2.7 (2026-11-21)
 
 #### :bug: Bug Fix
