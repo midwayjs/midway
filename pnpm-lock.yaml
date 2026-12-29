@@ -1225,8 +1225,8 @@ importers:
   packages/redis:
     dependencies:
       ioredis:
-        specifier: 5.4.2
-        version: 5.4.2
+        specifier: ^5.11.1
+        version: 5.11.1
     devDependencies:
       '@midwayjs/core':
         specifier: workspace:^
@@ -17618,7 +17618,7 @@ snapshots:
     dependencies:
       cron-parser: 4.9.0
       get-port: 5.1.1
-      ioredis: 5.4.2
+      ioredis: 5.11.1
       lodash: 4.18.1
       msgpackr: 1.12.1
       semver: 7.8.5
@@ -17727,7 +17727,7 @@ snapshots:
   cache-manager-ioredis-yet@2.1.2:
     dependencies:
       cache-manager: 6.0.0
-      ioredis: 5.4.2
+      ioredis: 5.11.1
       telejson: 7.2.0
     transitivePeerDependencies:
       - supports-color
