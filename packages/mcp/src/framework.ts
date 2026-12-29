@@ -6,6 +6,7 @@ import {
   MetadataManager,
   IMidwayApplication,
   MidwayTraceService,
+  MidwayInvokeForbiddenError,
 } from '@midwayjs/core';
 import {
   IMidwayMCPApplication,
@@ -379,13 +380,8 @@ export class MidwayMCPFramework extends BaseFramework<
         toolMeta.toolName,
         toolMeta.toolSchema,
         async (args: any, extra: any) => {
-          if (extra === undefined) {
-            extra = args;
-            args = {};
-          }
-          const ctx = this.app.createAnonymousContext(
-            extra
-          ) as IMidwayMCPContext;
+          ({ args, extra } = this.resolveHandlerArgs(args, extra));
+          const ctx = this.createMCPContext(extra);
 
           return await this.runWithMCPEntrySpan(
             `mcp.tool ${toolMeta.toolName}`,
@@ -402,15 +398,12 @@ export class MidwayMCPFramework extends BaseFramework<
               },
             },
             async () => {
-              const fn = await this.applyMiddleware(
-                async (ctx: IMidwayMCPContext) => {
-                  const instance = (await ctx.requestContext.getAsync(
-                    tool
-                  )) as IMcpTool;
-                  return await instance['execute'].call(instance, args);
-                }
+              return await this.applyGuardAndHandler(
+                ctx,
+                tool,
+                'execute',
+                (instance: IMcpTool) => instance['execute'].call(instance, args)
               );
-              return await fn(ctx);
             }
           );
         }
@@ -427,12 +420,8 @@ export class MidwayMCPFramework extends BaseFramework<
         promptMeta.promptName,
         promptMeta.promptConfig,
         async (args, extra) => {
-          const ctx = this.app.createAnonymousContext() as IMidwayMCPContext;
-
-          // 从 MCP SDK 的 MessageExtraInfo 中获取 authInfo
-          if (extra?.authInfo) {
-            ctx.authInfo = extra.authInfo;
-          }
+          ({ args, extra } = this.resolveHandlerArgs(args, extra));
+          const ctx = this.createMCPContext(extra);
 
           return await this.runWithMCPEntrySpan(
             `mcp.prompt ${promptMeta.promptName}`,
@@ -449,15 +438,13 @@ export class MidwayMCPFramework extends BaseFramework<
               },
             },
             async () => {
-              const fn = await this.applyMiddleware(
-                async (ctx: IMidwayMCPContext) => {
-                  const instance = (await ctx.requestContext.getAsync(
-                    prompt
-                  )) as IMcpPrompt;
-                  return await instance['generate'].call(instance, args);
-                }
+              return await this.applyGuardAndHandler(
+                ctx,
+                prompt,
+                'generate',
+                (instance: IMcpPrompt) =>
+                  instance['generate'].call(instance, args)
               );
-              return await fn(ctx);
             }
           );
         }
@@ -478,12 +465,7 @@ export class MidwayMCPFramework extends BaseFramework<
         resourceMeta.resourceConfig.uri || resourceMeta.resourceConfig,
         resourceMeta.resourceConfig,
         async (uri, extra) => {
-          const ctx = this.app.createAnonymousContext() as IMidwayMCPContext;
-
-          // 从 MCP SDK 的 MessageExtraInfo 中获取 authInfo
-          if (extra?.authInfo) {
-            ctx.authInfo = extra.authInfo;
-          }
+          const ctx = this.createMCPContext(extra);
 
           return await this.runWithMCPEntrySpan(
             `mcp.resource ${resourceMeta.resourceName}`,
@@ -500,20 +482,73 @@ export class MidwayMCPFramework extends BaseFramework<
               },
             },
             async () => {
-              const fn = await this.applyMiddleware(
-                async (ctx: IMidwayMCPContext) => {
-                  const instance = (await ctx.requestContext.getAsync(
-                    resource
-                  )) as IMcpResource;
-                  return await instance['handle'].call(instance, uri);
-                }
+              return await this.applyGuardAndHandler(
+                ctx,
+                resource,
+                'handle',
+                (instance: IMcpResource) =>
+                  instance['handle'].call(instance, uri)
               );
-              return await fn(ctx);
             }
           );
         }
       );
     }
+  }
+
+  /**
+   * MCP SDK calls `cb(extra)` when there is no args schema, otherwise `cb(args, extra)`.
+   */
+  private resolveHandlerArgs(
+    args: any,
+    extra: any
+  ): {
+    args: any;
+    extra: any;
+  } {
+    if (extra === undefined) {
+      return { args: {}, extra: args };
+    }
+    return { args, extra };
+  }
+
+  /**
+   * Create MCP request context from SDK extra, always exposing authInfo when present.
+   */
+  private createMCPContext(extra?: any): IMidwayMCPContext {
+    const ctx = this.app.createAnonymousContext(extra) as IMidwayMCPContext;
+    // Tools pass extra as the context object; prompts/resources may not.
+    // Copy authInfo explicitly so Guards and handlers see it consistently.
+    if (extra?.authInfo) {
+      ctx.authInfo = extra.authInfo;
+    }
+    return ctx;
+  }
+
+  /**
+   * Run the handler after global middleware and Guard checks.
+   * Guards execute after `applyMiddleware` pipeline setup and before the method,
+   * matching other Midway frameworks (bull, cron, grpc, ws, etc.).
+   */
+  private async applyGuardAndHandler<T>(
+    ctx: IMidwayMCPContext,
+    supplierClz: new (...args) => any,
+    methodName: string,
+    invoke: (instance: any) => Promise<T>
+  ): Promise<T> {
+    const fn = await this.applyMiddleware(
+      async (innerCtx: IMidwayMCPContext) => {
+        const isPassed = await this.app
+          .getFramework()
+          .runGuard(innerCtx, supplierClz, methodName);
+        if (!isPassed) {
+          throw new MidwayInvokeForbiddenError(methodName, supplierClz);
+        }
+        const instance = await innerCtx.requestContext.getAsync(supplierClz);
+        return await invoke(instance);
+      }
+    );
+    return await fn(ctx);
   }
 
   public getServer(): McpServer {

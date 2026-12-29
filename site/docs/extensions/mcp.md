@@ -520,6 +520,71 @@ export class MainConfiguration {
 
 
 
+## 守卫（Guards）
+
+MCP 组件支持 Midway 原生守卫，可用于 `@Tool`、`@Prompt`、`@Resource` 的方法鉴权。守卫在全局中间件之后、handler 方法之前执行。`canActivate` 会收到 MCP 上下文（包含 `ctx.authInfo`）、目标类以及方法名（`execute` / `generate` / `handle`）。当守卫返回 `false` 时，框架抛出 `MidwayInvokeForbiddenError`。
+
+### 路由守卫
+
+使用 `@UseGuard` 装饰器应用到类或方法上：
+
+```typescript
+import { Guard, IGuard, UseGuard } from '@midwayjs/core';
+import { Tool, IMcpTool, Context } from '@midwayjs/mcp';
+import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+
+@Guard()
+export class AuthGuard implements IGuard<Context> {
+  async canActivate(ctx: Context, supplierClz, methodName: string) {
+    return ctx.authInfo?.scopes?.includes('mcp:tool') ?? false;
+  }
+}
+
+@UseGuard(AuthGuard)
+@Tool('secure_operation', { description: 'Requires authentication' })
+export class SecureTool implements IMcpTool {
+  async execute(): Promise<CallToolResult> {
+    return { content: [{ type: 'text', text: 'ok' }] };
+  }
+}
+```
+
+也可以只加在方法上（`@Prompt.generate`、`@Resource.handle` 同理）：
+
+```typescript
+@Tool('secure_operation', { description: 'Requires authentication' })
+export class SecureTool implements IMcpTool {
+  @UseGuard(AuthGuard)
+  async execute(): Promise<CallToolResult> {
+    return { content: [{ type: 'text', text: 'ok' }] };
+  }
+}
+```
+
+### 全局守卫
+
+MCP 是独立框架，需要通过 `@App('mcp')` 注册全局守卫：
+
+```typescript
+import { App, Configuration } from '@midwayjs/core';
+import { Application } from '@midwayjs/mcp';
+import { AuthGuard } from './guard/auth.guard';
+
+@Configuration({
+  imports: [express, mcp],
+})
+export class MainConfiguration {
+  @App('mcp')
+  mcpApp: Application;
+
+  async onReady() {
+    this.mcpApp.useGuard(AuthGuard);
+  }
+}
+```
+
+更多守卫用法（自定义错误、基于角色的鉴权等）请参考 [守卫](../guard.md)。
+
 ## 完整示例
 
 这里是一个完整的 MCP 服务器示例：
