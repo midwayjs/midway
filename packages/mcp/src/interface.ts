@@ -52,9 +52,17 @@ export interface IMidwayMCPConfigurationOptions extends IConfigurationOptions {
   jwtAuthCustomPayloadTransformer?: (payload: any, token: string) => AuthInfo;
 }
 
+/**
+ * MCP request context. `authInfo` from the MCP SDK extra is available on
+ * Tools, Prompts, Resources and Guards (`canActivate`).
+ */
 export interface IMidwayMCPContext
   extends IMidwayContext, Partial<RequestHandlerExtra<any, any>> {}
 
+/**
+ * MCP application. Inherits `useGuard` / `useMiddleware` / `useFilter`
+ * from IMidwayApplication.
+ */
 export type IMidwayMCPApplication = IMidwayApplication<IMidwayMCPContext>;
 
 export type Application = IMidwayMCPApplication;

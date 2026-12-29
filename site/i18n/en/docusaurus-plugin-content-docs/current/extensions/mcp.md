@@ -846,6 +846,71 @@ export class MainConfiguration {
 
 
 
+## Guards
+
+The MCP component supports native Midway Guards on `@Tool`, `@Prompt`, and `@Resource` handlers. Guards run after global middleware and before the handler method. `canActivate` receives the MCP context (including `ctx.authInfo` when present), the target class, and the method name (`execute` / `generate` / `handle`). When a guard returns `false`, the framework throws `MidwayInvokeForbiddenError`.
+
+### Route guards
+
+Apply `@UseGuard` on the class or method:
+
+```typescript
+import { Guard, IGuard, UseGuard } from '@midwayjs/core';
+import { Tool, IMcpTool, Context } from '@midwayjs/mcp';
+import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+
+@Guard()
+export class AuthGuard implements IGuard<Context> {
+  async canActivate(ctx: Context, supplierClz, methodName: string) {
+    return ctx.authInfo?.scopes?.includes('mcp:tool') ?? false;
+  }
+}
+
+@UseGuard(AuthGuard)
+@Tool('secure_operation', { description: 'Requires authentication' })
+export class SecureTool implements IMcpTool {
+  async execute(): Promise<CallToolResult> {
+    return { content: [{ type: 'text', text: 'ok' }] };
+  }
+}
+```
+
+Or on the method only (`@Prompt.generate` and `@Resource.handle` work the same way):
+
+```typescript
+@Tool('secure_operation', { description: 'Requires authentication' })
+export class SecureTool implements IMcpTool {
+  @UseGuard(AuthGuard)
+  async execute(): Promise<CallToolResult> {
+    return { content: [{ type: 'text', text: 'ok' }] };
+  }
+}
+```
+
+### Global guards
+
+MCP is a standalone framework. Register global guards with `@App('mcp')`:
+
+```typescript
+import { App, Configuration } from '@midwayjs/core';
+import { Application } from '@midwayjs/mcp';
+import { AuthGuard } from './guard/auth.guard';
+
+@Configuration({
+  imports: [express, mcp],
+})
+export class MainConfiguration {
+  @App('mcp')
+  mcpApp: Application;
+
+  async onReady() {
+    this.mcpApp.useGuard(AuthGuard);
+  }
+}
+```
+
+See [Guards](../guard.md) for more patterns such as custom errors and role-based access control.
+
 ## Best practices
 
 ### 1. Type safety
