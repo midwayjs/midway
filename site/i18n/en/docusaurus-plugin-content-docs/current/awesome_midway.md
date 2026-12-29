@@ -29,6 +29,7 @@ The following lists high-quality community projects related to Midwayjs
 | Name                                                       | Author     | Description                                                                                         |
 | ---------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
 | [yuntian001/midway-vite-view][yuntian001/midway-vite-view] | yuntian001 | The midway vite server-side rendering (ssr)/client rendering (client) component supports vue3 react |
+| [midway-plandalf][midway-plandalf] | plandalf | Midway component that renders buy buttons, inline checkouts and countdown timers in Koa and Express pages |
 
 ## Community example
 
@@ -86,6 +87,7 @@ Welcome everyone to contribute to the community, edit this page and add your fav
 
 [midwayjs-knife4j2]: https://github.com/fangbao-0418/midway/tree/master/packages/swagger
 [yuntian001/midway-vite-view]: https://github.com/yuntian001/midway-vite-view
+[midway-plandalf]: https://github.com/plandalf/midway-plandalf
 
 [midwayjs-crud]: https://github.com/developeryvan/midwayjs-crud
 [midway-practice]: https://github.com/ddzyan/midway-practice

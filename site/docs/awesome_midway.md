@@ -34,6 +34,7 @@
 | 名称                                                       | 作者       | 描述                                                                 |
 | ---------------------------------------------------------- | ---------- | -------------------------------------------------------------------- |
 | [yuntian001/midway-vite-view][yuntian001/midway-vite-view] | yuntian001 | midway vite 服务端渲染(ssr)/客户端渲染（client）组件 支持 vue3 react |
+| [midway-plandalf][midway-plandalf] | plandalf | midway Plandalf 组件，在 Koa、Express 页面中渲染购买按钮、内嵌结账和倒计时 |
 
 ## 社区示例
 
@@ -92,6 +93,7 @@
 
 [midwayjs-knife4j2]: https://github.com/fangbao-0418/midway/tree/master/packages/swagger
 [yuntian001/midway-vite-view]: https://github.com/yuntian001/midway-vite-view
+[midway-plandalf]: https://github.com/plandalf/midway-plandalf
 [midway-scalar]: https://github.com/nobu121/midway-scalar
 
 [midwayjs-crud]: https://github.com/developeryvan/midwayjs-crud
