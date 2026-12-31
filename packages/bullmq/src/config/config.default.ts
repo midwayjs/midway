@@ -15,17 +15,16 @@ export const bullmq: BullMQConfig = {
     enable: true,
   },
   clearRepeatJobWhenStart: true,
-  contextLoggerApplyLogger: 'bullMQLogger',
-  contextLoggerFormat: info => {
-    const { jobId, from } = info.ctx;
-    return `${info.timestamp} ${info.LEVEL} ${info.pid} [${jobId} ${from.name}] ${info.message}`;
-  },
 };
 
 export const midwayLogger = {
   clients: {
     bullMQLogger: {
       fileLogName: 'midway-bullmq.log',
+      contextFormat: info => {
+        const { jobId, from } = info.ctx;
+        return `${info.timestamp} ${info.LEVEL} ${info.pid} [${jobId} ${from.name}] ${info.message}`;
+      },
     },
   },
 };

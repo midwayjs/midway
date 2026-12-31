@@ -724,13 +724,16 @@ export default {
 
 ```typescript
 export default {
-  bull: {
-    // ...
-    contextLoggerFormat: info => {
-      const { jobId, from } = info.ctx;
-      return `${info.timestamp} ${info.LEVEL} ${info.pid} [${jobId} ${from.name}] ${info.message}`;
+  midwayLogger: {
+    clients: {
+      bullLogger: {
+        contextFormat: info => {
+          const { jobId, from } = info.ctx;
+          return `${info.timestamp} ${info.LEVEL} ${info.pid} [${jobId} ${from.name}] ${info.message}`;
+        },
+      },
     },
-  }
+  },
 }
 ```
 

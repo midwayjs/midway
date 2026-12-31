@@ -688,9 +688,7 @@ ctx.getLogger('customLogger').info('hello world');
 // 2021-01-28 11:10:19,334 INFO 9223 [2ms POST] hello world
 ```
 
-注意，由于 `App Logger` 是所有框架默认的日志对象，较为特殊，现有部分框架默认配置了其上下文格式，导致在 `midwayLogger` 字段中配置无效。
-
-为此你需要单独修改某一框架的上下文日志格式配置，请跳转到不同的框架查看。
+从 v4 开始，主框架的上下文日志格式也通过 `midwayLogger.clients.appLogger.contextFormat` 配置。不同框架的示例请参考：
 
 -  [修改 koa 的上下文日志格式](./extensions/koa#修改上下文日志)
 -  [修改 egg 的上下文日志格式](./extensions/egg#修改上下文日志)

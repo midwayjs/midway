@@ -725,12 +725,15 @@ The context log of the egg framework can be modified individually.
 
 ```typescript
 export default {
-  egg: {
-    contextLoggerFormat: info => {
-      const ctx = info.ctx;
-      return '${info.timestamp} ${info.LEVEL} ${info.pid} [${ctx.userId} - ${Date.now() - ctx.startTime}ms ${ctx.method}] ${info.message}';
+  midwayLogger: {
+    clients: {
+      appLogger: {
+        contextFormat: info => {
+          const ctx = info.ctx;
+          return `${info.timestamp} ${info.LEVEL} ${info.pid} [${ctx.userId} - ${Date.now() - ctx.startTime}ms ${ctx.method}] ${info.message}`;
+        }
+      }
     }
-    // ...
   },
 };
 ```

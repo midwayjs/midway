@@ -394,12 +394,15 @@ The context log of the koa framework can be modified separately.
 
 ```typescript
 export default {
-  koa: {
-    contextLoggerFormat: info => {
-      const ctx = info.ctx;
-      return '${info.timestamp} ${info.LEVEL} ${info.pid} [${ctx.userId} - ${Date.now() - ctx.startTime}ms ${ctx.method}] ${info.message}';
+  midwayLogger: {
+    clients: {
+      appLogger: {
+        contextFormat: info => {
+          const ctx = info.ctx;
+          return `${info.timestamp} ${info.LEVEL} ${info.pid} [${ctx.userId} - ${Date.now() - ctx.startTime}ms ${ctx.method}] ${info.message}`;
+        }
+      }
     }
-    // ...
   },
 };
 ```
