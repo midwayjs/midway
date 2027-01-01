@@ -112,8 +112,8 @@ importers:
         specifier: 1.0.1
         version: 1.0.1
       encodeurl:
-        specifier: 1.0.2
-        version: 1.0.2
+        specifier: 1.0.4
+        version: 1.0.4
       escape-html:
         specifier: 1.0.3
         version: 1.0.3
@@ -7283,8 +7283,8 @@ packages:
   empower@1.3.1:
     resolution: {integrity: sha512-uB6/ViBaawOO/uujFADTK3SqdYlxYNn+N4usK9MRKZ4Hbn/1QSy8k2PezxCA2/+JGbF8vd/eOfghZ90oOSDZCA==}
 
-  encodeurl@1.0.2:
-    resolution: {integrity: sha512-TPJXq8JqFaVYm2CWmPvnP2Iyo4ZSM7/QKcSmuMLDObfpH5fi7RUGmd/rTDf+rut/saiDiQEeVTNgAmJEdAOx0w==}
+  encodeurl@1.0.4:
+    resolution: {integrity: sha512-ImAQpWtQZKdkUxvj9CMNzB8M4IGg0DkRTZzmOHqgVFrf71JDmUacbt+iKljfIpD2yHcxI+HR76d8bwvdvtSvGA==}
     engines: {node: '>= 0.8'}
 
   encodeurl@2.0.0:
@@ -19155,7 +19155,7 @@ snapshots:
       core-js: 2.6.12
       empower-core: 1.2.0
 
-  encodeurl@1.0.2: {}
+  encodeurl@1.0.4: {}
 
   encodeurl@2.0.0: {}
 
@@ -21952,7 +21952,7 @@ snapshots:
       delegates: 1.0.0
       depd: 2.0.0
       destroy: 1.2.0
-      encodeurl: 1.0.2
+      encodeurl: 1.0.4
       escape-html: 1.0.3
       fresh: 0.5.2
       http-assert: 1.5.0
