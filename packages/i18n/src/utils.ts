@@ -14,7 +14,7 @@ const Object_INDEX_RE = /\{(.+?)\}/g;
 export function formatWithObject(text, values) {
   return text.replace(Object_INDEX_RE, (original, matched) => {
     const value = values[matched];
-    if (value) {
+    if (value !== undefined && value !== null) {
       return value;
     }
     // not match index, return original text
