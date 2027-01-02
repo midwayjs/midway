@@ -288,6 +288,20 @@ describe('test/index.test.ts', () => {
     expect(formatWithObject('hello world, {name1} {name2}', {
       name1: 'harry'
     })).toEqual('hello world, harry {name2}');
+
+    // falsy values are still provided values and must be substituted
+    expect(formatWithObject('you have {count} messages', {
+      count: 0
+    })).toEqual('you have 0 messages');
+    expect(formatWithObject('hello {name}!', {
+      name: ''
+    })).toEqual('hello !');
+    expect(formatWithObject('enabled: {flag}', {
+      flag: false
+    })).toEqual('enabled: false');
+    expect(formatWithObject('hello {name}', {
+      name: null
+    })).toEqual('hello {name}');
   });
 
   describe('i18n in koa', function () {
