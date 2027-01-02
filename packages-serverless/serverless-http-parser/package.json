@@ -7,7 +7,7 @@
     "@midwayjs/cookies": "^1.0.2",
     "accepts": "1.3.9",
     "cache-content-type": "1.0.1",
-    "encodeurl": "1.0.2",
+    "encodeurl": "1.0.4",
     "escape-html": "1.0.3",
     "http-errors": "2.0.1",
     "only": "0.0.2",
