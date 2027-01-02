@@ -524,13 +524,16 @@ export default {
 
 ```typescript
 export default {
-  kafka: {
-    // ...
-    contextLoggerFormat: info => {
-      const { jobId, from } = info.ctx;
-      return `${info.timestamp} ${info.LEVEL} ${info.pid} ${info.message}`;
+  midwayLogger: {
+    clients: {
+      kafkaLogger: {
+        contextFormat: info => {
+          const { jobId, from } = info.ctx;
+          return `${info.timestamp} ${info.LEVEL} ${info.pid} ${info.message}`;
+        },
+      },
     },
-  }
+  },
 }
 ```
 

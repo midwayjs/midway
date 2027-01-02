@@ -499,12 +499,16 @@ We can also configure the log output format separately.
 
 ```typescript
 export default {
-  bullmq: {
-    contextLoggerFormat: info => {
-      const { jobId, from } = info.ctx;
-      return `${info.timestamp} ${info.LEVEL} ${info.pid} [${jobId} ${from.name}] ${info.message}`;
+  midwayLogger: {
+    clients: {
+      bullMQLogger: {
+        contextFormat: info => {
+          const { jobId, from } = info.ctx;
+          return `${info.timestamp} ${info.LEVEL} ${info.pid} [${jobId} ${from.name}] ${info.message}`;
+        },
+      },
     },
-  }
+  },
 }
 ``` 
 

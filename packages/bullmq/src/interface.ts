@@ -43,6 +43,4 @@ export interface BullMQConfig {
     enable?: boolean;
   };
   clearRepeatJobWhenStart?: boolean;
-  contextLoggerApplyLogger?: string;
-  contextLoggerFormat?: (info: any) => string;
 }

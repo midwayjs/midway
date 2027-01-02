@@ -807,4 +807,119 @@ describe('/test/feature.test.ts', () => {
       await closeApp(app);
     });
   });
+
+  describe('test context logger format', () => {
+    const stripAnsi = (text: string) => text.replace(/\u001B\[[0-9;]*m/g, '');
+
+    /**
+     * Capture stdout while the real @midwayjs/logger ConsoleTransport writes.
+     * createLightApp from @midwayjs/mock injects the `loggers` factory, so
+     * `createContextLogger` applies `contextFormat` instead of Core's fallback.
+     */
+    const captureStdout = async (fn: () => Promise<void>) => {
+      const chunks: string[] = [];
+      const originalWrite = process.stdout.write;
+      process.stdout.write = ((chunk: any, encoding?: any, cb?: any) => {
+        chunks.push(
+          Buffer.isBuffer(chunk) ? chunk.toString('utf8') : String(chunk)
+        );
+        return originalWrite.call(process.stdout, chunk, encoding, cb);
+      }) as typeof process.stdout.write;
+      try {
+        await fn();
+      } finally {
+        process.stdout.write = originalWrite;
+      }
+      return stripAnsi(chunks.join(''));
+    };
+
+    it('should output default HTTP context format for ctx.logger', async () => {
+      @Controller()
+      class HomeController {
+        @Get('/log')
+        async log(ctx) {
+          ctx.logger.info('hello context logger');
+          return {
+            hasGetContext: typeof ctx.logger.getContext === 'function',
+            sameAsAppLogger: ctx.logger === ctx.app.getLogger('appLogger'),
+          };
+        }
+      }
+
+      const app = await createLightApp('', {
+        imports: [
+          require('../src'),
+        ],
+        preloadModules: [
+          HomeController
+        ],
+        globalConfig: {
+          keys: '123',
+        }
+      });
+
+      let result;
+      const output = await captureStdout(async () => {
+        result = await createHttpRequest(app)
+          .get('/log')
+          .query({ foo: 'bar' });
+      });
+
+      expect(result.status).toBe(200);
+      expect(result.body.hasGetContext).toBe(true);
+      expect(result.body.sameAsAppLogger).toBe(false);
+      expect(output).toMatch(
+        /\[(?:[^/]+)\/(?:[^/]+)\/(?:[^/]+)\/\d+ms GET \/log\?foo=bar\] hello context logger/
+      );
+
+      await closeApp(app);
+    });
+
+    it('should allow custom midwayLogger.clients.appLogger.contextFormat', async () => {
+      @Controller()
+      class HomeController {
+        @Get('/log')
+        async log(ctx) {
+          ctx.logger.info('hello custom format');
+          return 'ok';
+        }
+      }
+
+      const app = await createLightApp('', {
+        imports: [
+          require('../src'),
+        ],
+        preloadModules: [
+          HomeController
+        ],
+        globalConfig: {
+          keys: '123',
+          midwayLogger: {
+            default: {
+              disableFile: true,
+              disableError: true,
+            },
+            clients: {
+              appLogger: {
+                contextFormat: info => {
+                  return `CUSTOM_CTX_FORMAT ${info.message}`;
+                },
+              },
+            },
+          },
+        }
+      });
+
+      const output = await captureStdout(async () => {
+        const result = await createHttpRequest(app).get('/log');
+        expect(result.status).toBe(200);
+        expect(result.text).toBe('ok');
+      });
+
+      expect(output).toContain('CUSTOM_CTX_FORMAT hello custom format');
+      expect(output).not.toMatch(/\d+ms GET \/log/);
+
+      await closeApp(app);
+    });
+  });
 });

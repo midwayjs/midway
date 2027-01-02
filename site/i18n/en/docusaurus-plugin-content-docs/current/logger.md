@@ -662,9 +662,7 @@ ctx.getLogger('customLogger').info('hello world');
 // 2021-01-28 11:10:19,334 INFO 9223 [2ms POST] hello world
 ```
 
-Note that because `App Logger` is the default log object for all frameworks, it is relatively special. Some existing frameworks have their context formats configured by default, resulting in invalid configuration in `midwayLogger` fields.
-
-For this, you need to modify the context log format configuration of a framework separately, please jump to a different framework to view.
+Since v4, the main framework context log format is also configured via `midwayLogger.clients.appLogger.contextFormat`. See the framework-specific examples:
 
 - [Modify the koa context log format](./extensions/koa# Modify Context Log)
 - [Modify the context log format of the egg](./extensions/egg# Modify Context Log)

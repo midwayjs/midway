@@ -590,14 +590,17 @@ export default {
 
 ```typescript
 export default {
-  express: {
-    contextLoggerFormat: info => {
-      // 等价 req
-      const req = info.ctx;
-      const userId = req?.['session']?.['userId'] || '-';
-      return `${info.timestamp} ${info.LEVEL} ${info.pid} [${userId} - ${Date.now() - req.startTime}ms ${req.method}] ${info.message}`;
+  midwayLogger: {
+    clients: {
+      appLogger: {
+        contextFormat: info => {
+          // 等价 req
+          const req = info.ctx;
+          const userId = req?.['session']?.['userId'] || '-';
+          return `${info.timestamp} ${info.LEVEL} ${info.pid} [${userId} - ${Date.now() - req.startTime}ms ${req.method}] ${info.message}`;
+        }
+      }
     }
-    // ...
   },
 };
 ```

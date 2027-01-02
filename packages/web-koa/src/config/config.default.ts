@@ -8,7 +8,7 @@ export const koa = {
 export const midwayLogger = {
   clients: {
     appLogger: {
-      contextLoggerFormat: info => {
+      contextFormat: info => {
         const ctx = info.ctx;
         // format: '[$userId/$ip/$traceId/$use_ms $method $url]'
         const userId = ctx.userId || '-';

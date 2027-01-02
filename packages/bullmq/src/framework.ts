@@ -119,6 +119,7 @@ export class BullMQFramework extends BaseFramework<Application, Context, any> {
   private queueMap: Map<string, BullMQQueue> = new Map();
   private workerMap: Map<string, Worker[]> = new Map();
   private flowProducerMap: Map<string, FlowProducer> = new Map();
+  protected frameworkLoggerName = 'bullMQLogger';
 
   @Logger('bullMQLogger')
   protected bullMQLogger: ILogger;

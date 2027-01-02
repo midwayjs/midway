@@ -8,7 +8,6 @@ declare module '@midwayjs/core' {
       defaultQueueOptions?: bull.QueueOptions;
       defaultConcurrency?: number;
       clearRepeatJobWhenStart?: boolean;
-      contextLoggerFormat?: (info: any) => string;
     };
   }
 }

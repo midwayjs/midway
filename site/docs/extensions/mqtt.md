@@ -284,13 +284,16 @@ export default {
 
 ```typescript
 export default {
-  mqtt: {
-    // ...
-    contextLoggerFormat: info => {
-      const { jobId, from } = info.ctx;
-      return `${info.timestamp} ${info.LEVEL} ${info.pid} ${info.message}`;
+  midwayLogger: {
+    clients: {
+      mqttLogger: {
+        contextFormat: info => {
+          const { jobId, from } = info.ctx;
+          return `${info.timestamp} ${info.LEVEL} ${info.pid} ${info.message}`;
+        },
+      },
     },
-  }
+  },
 }
 ```
 
